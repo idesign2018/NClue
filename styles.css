@@ -1,0 +1,435 @@
+/* styles.css — 仅主界面（popup.html）样式
+   历史弹窗样式见 history/history.css
+   关于弹窗样式见 about/about.css */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #fff;
+    color: #333;
+    width: 360px;
+    overflow-x: hidden;
+}
+
+.container {
+    padding: 12px 8px;
+    background: white;
+    min-height: auto;
+    overflow: visible;
+}
+
+/* ── Header ── */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+h1 { font-size: 17px; font-weight: 600; color: #111; letter-spacing: -0.2px; }
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ── Password display ── */
+.password-section { margin-bottom: 14px; }
+.password-display  { margin-bottom: 8px; }
+
+.password-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1.5px solid #e2e5ea;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: "Courier New", Consolas, monospace;
+    background: #f7f8fa;
+    min-height: 42px;
+    word-break: break-all;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1px;
+    letter-spacing: 0.5px;
+    cursor: default;
+    user-select: text;
+    transition: font-size 0.15s ease;
+}
+
+/* 密码过长折行时自动缩字号，保证弹窗不出现滚动条 */
+.password-input.dense {
+    font-size: 13px;
+    letter-spacing: 0;
+    line-height: 1.45;
+}
+
+/* ══ 密码字符颜色：想改颜色，只改这里（亮色 / 暗色各一组）══ */
+:root {
+    --pw-letter: #1a1a1a;   /* 字母 */
+    --pw-number: #0066ff;   /* 数字 */
+    --pw-symbol: #dc2626;   /* 符号 */
+    --pw-custom: #00bb00;   /* 自定义内容 */
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --pw-letter: #dddddd;
+        --pw-number: #0066ff;
+        --pw-symbol: #dc2626;
+        --pw-custom: #00bb00;
+    }
+}
+
+/* 密码整体加粗 */
+.password-char           { display: inline-block; font-weight: 700; }
+.password-char.letter    { color: var(--pw-letter); }
+.password-char.number    { color: var(--pw-number); }
+.password-char.symbol    { color: var(--pw-symbol); }
+.password-char.custom    { color: var(--pw-custom); }
+
+/* ── Action row ── */
+.action-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.action-btn {
+    height: 36px;
+    border-radius: 7px;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.18s ease;
+    padding: 0 14px;
+}
+
+.btn-primary {
+    flex: 1;
+    background: #0066ff;
+    color: white;
+    border-color: #0066ff;
+}
+.btn-primary:hover  { background: #004ecc; border-color: #004ecc; }
+.btn-primary:active { background: #003da3; transform: scale(0.97); }
+
+.btn-secondary {
+    background: #f7f8fa;
+    color: #555;
+    border-color: #e2e5ea;
+}
+.btn-secondary:hover  { border-color: #bbc5d4; color: #0066ff; }
+.btn-secondary:active { background: #f0f0f0; transform: scale(0.95); }
+
+/* ── Icon buttons ── */
+.icon-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1.5px solid #e2e5ea;
+    border-radius: 7px;
+    background: #f7f8fa;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+    transition: all 0.18s;
+    flex-shrink: 0;
+}
+
+.icon-btn:hover  { border-color: #bbc5d4; color: #0066ff; }
+.icon-btn:active { background: #f0f0f0; }
+
+.icon-btn svg { display: block; }
+.icon-btn svg.spinning {
+    animation: spin 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+.icon-sm { width: 32px; height: 32px; }
+
+/* 危险操作图标按钮（如清空历史） */
+.icon-danger { color: #e53e3e; }
+.icon-danger:hover {
+    border-color: #e53e3e;
+    color: #e53e3e;
+    background: #fff0f0;
+}
+
+/* ── Settings ── */
+.settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: visible;
+    position: relative;
+}
+
+.setting-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+}
+
+.setting-row > label:first-child:not(.checkbox-item):not(.toggle-switch-sm) {
+    font-size: 13px;
+    font-weight: 500;
+    color: #666;
+    min-width: 36px;
+    white-space: nowrap;
+}
+
+.inline-row { gap: 12px; }
+
+/* 下拉 / 数字 / 自定义 输入框共用外观 */
+.type-select,
+.num-input,
+.custom-input,
+.exclude-inline-input {
+    border: 1.5px solid #e2e5ea;
+    border-radius: 7px;
+    background: white;
+    color: #333;
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+}
+.type-select:hover,
+.num-input:hover,
+.custom-input:hover,
+.exclude-inline-input:hover { border-color: #bbc5d4; }
+.type-select:focus,
+.num-input:focus,
+.custom-input:focus,
+.exclude-inline-input:focus {
+    border-color: #0066ff;
+    box-shadow: 0 0 0 2px rgba(0, 102, 255, 0.1);
+}
+
+.type-select {
+    flex: 1;
+    height: 36px;
+    padding: 0 10px;
+    font-size: 14px;
+    cursor: pointer;
+    appearance: auto;
+    -webkit-appearance: auto;
+}
+
+.num-input {
+    flex: 1;
+    height: 36px;
+    padding: 0 6px;
+    font-size: 14px;
+    text-align: center;
+    appearance: auto;
+    -webkit-appearance: auto;
+}
+
+/* ── Custom row ── */
+.custom-input-wrapper {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.custom-input {
+    flex: 1;
+    height: 36px;
+    padding: 0 96px 0 10px;
+    font-size: 14px;
+    min-width: 0;
+}
+
+.shuffle-btn {
+    position: absolute;
+    right: 64px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: #888;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s;
+}
+.shuffle-btn:hover  { color: #0066ff; background: #eef4ff; }
+.shuffle-btn:active { transform: translateY(-50%) scale(0.88); }
+
+.inline-chip {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+    flex-shrink: 0;
+}
+.inline-chip .chip {
+    padding: 2px 8px;
+    font-size: 11px;
+}
+
+/* ── Chip ── */
+.chip-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.label-spacer {
+    min-width: 36px;
+    flex-shrink: 0;
+}
+
+.chips-group {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.exclude-inline {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.exclude-inline-input {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    min-width: 100px;
+}
+
+.chip-label {
+    cursor: pointer;
+    user-select: none;
+}
+.chip-label input[type="checkbox"] { display: none; }
+
+.chip {
+    display: inline-block;
+    padding: 3px 10px;
+    border: 1.5px solid #e2e5ea;
+    border-radius: 20px;
+    font-size: 12px;
+    color: #666;
+    background: #f7f8fa;
+    transition: all 0.18s;
+    white-space: nowrap;
+}
+.chip:hover { border-color: #bbc5d4; color: #333; }
+.chip-label input:checked + .chip {
+    background: #0066ff;
+    border-color: #0066ff;
+    color: white;
+    font-weight: 500;
+}
+
+/* ── Disabled ── */
+.setting-row.disabled {
+    opacity: 0.38;
+    pointer-events: none;
+}
+
+/* ── Dark mode ── */
+@media (prefers-color-scheme: dark) {
+    .container { background: #1e1e1e; color: #ddd; }
+
+    h1 { color: #f0f0f0; }
+
+    .password-input { background: #2a2a2a; border-color: #3a3a3a; }
+
+    .btn-secondary { background: #2a2a2a; color: #bbb; border-color: #3a3a3a; }
+    .btn-secondary:hover { border-color: #555; color: #60aaff; }
+
+    .icon-btn { background: #2a2a2a; color: #aaa; border-color: #3a3a3a; }
+    .icon-btn:hover  { border-color: #555; color: #60aaff; }
+
+    .icon-danger { color: #f87171; }
+    .icon-danger:hover {
+        border-color: #e53e3e;
+        color: #f87171;
+        background: #3a1a1a;
+    }
+
+    .type-select, .num-input, .custom-input, .exclude-inline-input {
+        background: #2a2a2a; color: #ddd; border-color: #3a3a3a;
+    }
+    .type-select:hover, .num-input:hover,
+    .custom-input:hover, .exclude-inline-input:hover { border-color: #555; }
+    .type-select:focus, .num-input:focus,
+    .custom-input:focus, .exclude-inline-input:focus {
+        border-color: #0066ff;
+        box-shadow: 0 0 0 2px rgba(0, 102, 255, 0.18);
+    }
+
+    .setting-row > label:first-child:not(.checkbox-item):not(.toggle-switch-sm) { color: #999; }
+
+    .shuffle-btn { color: #999; }
+    .shuffle-btn:hover { color: #60aaff; background: #1a2a3a; }
+    .chip { background: #2a2a2a; border-color: #3a3a3a; color: #aaa; }
+    .chip:hover { border-color: #555; color: #ddd; }
+    .chip-label input:checked + .chip { background: #0066ff; border-color: #0066ff; color: white; }
+}
+
+/* ── 主页面「历史 / 关于」按钮：透明背景、透明边框 ── */
+.header-right .icon-btn { background: transparent; border-color: transparent; }
+.header-right .icon-btn:hover { background: rgba(0, 102, 255, 0.1); border-color: transparent; color: #0066ff; }
+.header-right .icon-btn:active { background: rgba(0, 102, 255, 0.18); }
+
+/* 历史 / 关于面板打开时，主界面撑到固定高度，面板才能完整显示；平时高度随内容自适应 */
+body:has(#histPanel:not([style*="display:none"]):not([style*="display: none"])),
+body:has(#aboutPanel:not([style*="display:none"]):not([style*="display: none"])) { min-height: 540px; }
+
+@media (prefers-color-scheme: dark) {
+    .header-right .icon-btn:hover { color: #60aaff; }
+}
+
+/* 密码框到达高度上限后在框内滚动（滚动条已全局隐藏） */
+.password-input { overflow-y: auto; }
+
+/* ── 标题 + 说明：说明文字横排在标题右侧，放不下时自动换行增高 ── */
+.header { gap: 8px; margin-bottom: 10px; }
+.header-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.header .header-title h1 { font-size: 14px; white-space: nowrap; flex-shrink: 0; }
+.header-note { flex: 1; min-width: 0; font-size: 10px; line-height: 1.35; color: #999; }
+.header-right { flex-shrink: 0; }
+
+@media (prefers-color-scheme: dark) {
+    .header-note { color: #777; }
+}
+
+/* ── 顶部留白收紧 ── */
+.container { padding-top: 4px; }
+.header { margin-bottom: 4px; }
+.header-right .icon-btn { width: 25px; height: 25px; }
