@@ -17,7 +17,7 @@ const InlineTarget = (() => {
     const ICON_SIZE = 24;         // 与 inline.css 的 .nc-icon 尺寸一致
     const ADORN_MAX = 96;         // 小控件尺寸上限（框内图标、密码管理器小球）
     const ADORN_BAND = 10;        // 判定「贴着输入框」的上下容差
-    const CLEARANCE = 4;          // 与占位控件之间保留的间隙
+    const CLEARANCE = 0;          // 与占位控件之间保留的间隙
     const SAMPLE_STEP = 10;       // 坐标采样步长（px）
     const SCAN_BUDGET = 4000;     // 单次扫描的元素数量上限，避免大页面卡顿
 
