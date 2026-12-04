@@ -1,7 +1,8 @@
 // history-panel.js — 主界面内嵌「历史密码」弹层：渲染与保存
-// 由 popup.html 在 popup.js 之前引入，popup.js 通过全局函数调用
+// 由 popup.html 在 popup.js 之前引入（依赖 history-common.js），popup.js 通过全局函数调用
 const HIST_NUMBERS = '0123456789';
 const HIST_SYMBOLS = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+const HIST_ICON = 14;
 
 function histCharType(ch) {
     if (HIST_NUMBERS.includes(ch)) return 'number';
@@ -48,24 +49,14 @@ function renderHistory() {
             div.innerHTML = `
                 <div class="hist-left">
                     <div class="hist-pw">${renderColoredPw(item.password)}</div>
-                    <div class="hist-meta">${formatDate(item.ts)}${item.used ? '<span class="hist-tag">已使用</span>' : ''}</div>
+                    <div class="hist-meta">${formatDate(item.ts)}${HistUI.tagHtml(item)}</div>
                 </div>
                 <div class="hist-actions">
-                    <button class="hist-btn-sm copy-btn" title="复制">⎘</button>
-                    <button class="hist-btn-sm del" title="删除">✕</button>
+                    <button class="hist-btn-sm copy-btn" title="复制">${HistUI.icons.copy(HIST_ICON)}</button>
+                    <button class="hist-btn-sm del" title="删除">${HistUI.icons.trash(HIST_ICON)}</button>
                 </div>`;
 
-            div.querySelector('.copy-btn').addEventListener('click', (e) => {
-                navigator.clipboard.writeText(item.password).then(() => {
-                    const btn = e.currentTarget;
-                    btn.textContent = '✓';
-                    btn.style.color = '#16a34a';
-                    setTimeout(() => {
-                        btn.textContent = '⎘';
-                        btn.style.color = '';
-                    }, 1500);
-                });
-            });
+            HistUI.bindItem(div, item, HIST_ICON, renderHistory);
 
             div.querySelector('.del').addEventListener('click', () => {
                 chrome.storage.local.get({ pwHistory: [] }, (d) => {
@@ -80,23 +71,20 @@ function renderHistory() {
     });
 }
 
-// 保存到历史：同一密码只保留一条，再次复制 / 使用时更新时间；opts.used 为 true 时标记“已使用”
+// 保存到历史：同一密码只保留一条，再次复制 / 使用时更新时间
+// opts.used=true → 标记「已使用」；opts.pending=true → 未填入成功，标记「待使用」（已使用的不降级）
 function saveToHistory(pw, opts) {
     if (typeof chrome === 'undefined' || !chrome.storage) return;
     const used = !!(opts && opts.used);
+    const pending = !!(opts && opts.pending);
     chrome.storage.local.get({ pwHistory: [] }, (data) => {
         const list = data.pwHistory || [];
         const hit = list.findIndex(it => it.password === pw);
-        if (hit >= 0) {
-            const it = list.splice(hit, 1)[0];
-            it.ts = Date.now();
-            if (used) it.used = true;
-            list.push(it);
-        } else {
-            const it = { password: pw, ts: Date.now() };
-            if (used) it.used = true;
-            list.push(it);
-        }
+        const it = hit >= 0 ? list.splice(hit, 1)[0] : { password: pw };
+        it.ts = Date.now();
+        if (used) { it.used = true; delete it.pending; }
+        else if (pending && !it.used) it.pending = true;
+        list.push(it);
         chrome.storage.local.set({ pwHistory: list }, () => {
             const panel = document.getElementById('histPanel');
             if (panel && panel.style.display !== 'none') renderHistory();

@@ -292,3 +292,26 @@
 
 /* ══ 密码加粗 ══ */
 .hist-pw, .history-pw { font-weight: 700; }
+
+/* ══ 状态标签：可点击切换（已使用 ⇄ 待使用）══ */
+button.hist-tag {
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
+    vertical-align: 1px;
+    transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+button.hist-tag:hover  { background: rgba(22, 163, 74, 0.2); }
+button.hist-tag:active { transform: scale(0.94); }
+.hist-tag.pending { color: #d97706; background: rgba(217, 119, 6, 0.12); }
+button.hist-tag.pending:hover { background: rgba(217, 119, 6, 0.22); }
+
+/* ══ 复制 / 删除：与主界面同一套线性 SVG 图标 ══ */
+.hist-btn-sm svg, .hist-btn svg { display: block; pointer-events: none; }
+.hist-btn-sm.ok, .hist-btn.ok,
+.hist-btn-sm.ok:hover, .hist-btn.ok:hover { color: #16a34a; background: rgba(22, 163, 74, 0.1); }
+@media (prefers-color-scheme: dark) {
+    .hist-tag { color: #4ade80; background: rgba(74, 222, 128, 0.12); }
+    .hist-tag.pending { color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
+    .hist-btn-sm.ok, .hist-btn.ok { color: #4ade80; }
+}

@@ -215,3 +215,22 @@ A: 少数网站的输入框被特殊保护或加密，无法自动填入。这�
 ---
 
 **猜不到** — *安全密码，就这么简单。*
+
+# 我的社交媒体
+单击放大图片扫码
+<table style="border: 1px solid #9FA0A0; border-collapse: collapse; width: auto;">
+    <tr>
+      <th style="border: 1px solid #9FA0A0; padding: 0; background-color: #000000; text-align: center; height: auto; width: auto;">
+        <a href="https://discord.gg/ArErrjXT53" rel="noopener noreferrer">
+          <img src="https://github.com/idesign2018/Meta_IDesign/blob/master/QRCode/Discord-2.jpg?raw=true" alt="立即加入Discord社区" style="display: block; margin: 0 auto; max-width: 100%;"></a>DC社区</th>
+      <th style="border: 1px solid #9FA0A0; padding: 0; background-color: #000000; text-align: center; height: auto;">
+      <a rel="noopener noreferrer">
+          <img src="https://github.com/idesign2018/Meta_IDesign/blob/master/QRCode/xhs.jpg?raw=true" alt="小红书" style="display: block; margin: 0 auto; max-width: 100%;"></a>小红书主页</th>
+        <th style="border: 1px solid #9FA0A0; padding: 0; background-color: #000000; text-align: center; height: auto; width: auto;">
+        <a rel="noopener noreferrer">
+          <img src="https://github.com/idesign2018/Meta_IDesign/blob/master/QRCode/WeChat.jpg?raw=true" alt="微信" style="display: block; margin: 0 auto; max-width: 100%;"></a>加微信好友</th>
+      <th style="border: 1px solid #9FA0A0; padding: 0; background-color: #000000; text-align: center; height: auto;">
+      <a rel="noopener noreferrer">
+          <img src="https://github.com/idesign2018/Meta_IDesign/blob/master/QRCode/wxzf-2.jpg?raw=true" alt="微信支付" style="display: block; margin: 0 auto; max-width: 100%;"></a>请我喝咖啡WX</th>
+    </tr>
+</table>

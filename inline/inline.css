@@ -1,0 +1,328 @@
+/* inline.css — 页面内「猜不到」极简浮层
+   通过 Shadow DOM 注入，样式不外泄、也不受宿主页面影响。
+   视觉语言与 popup 保持一致：扁平、圆角 7-8px、主色 #0066ff。 */
+
+/* 设计变量挂在 :host 上：Shadow DOM 内 :root 无法匹配宿主元素，
+   变量若声明在 :root 会全部失效（背景/边框消失）。 */
+:host {
+    all: initial;
+
+    --nc-primary: #0066ff;
+    --nc-primary-dark: #004ecc;
+    --nc-bg: #ffffff;
+    --nc-fg: #333333;
+    --nc-fg-strong: #111111;
+    --nc-fg-dim: #999999;
+    --nc-border: #e2e5ea;
+    --nc-border-hover: #bbc5d4;
+    --nc-soft: #f7f8fa;
+    --nc-radius: 8px;
+    --nc-pw-letter: #1a1a1a;
+    --nc-pw-number: #0066ff;
+    --nc-pw-symbol: #dc2626;
+    --nc-ok: #16a34a;
+    --nc-danger: #dc2626;
+    --nc-shadow: 0 8px 28px rgba(15, 23, 42, 0.16), 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+
+/* ── 输入框右侧图标 ── */
+/* 图标宿主是 24x24 的定位盒子，内部按钮绝对定位填满它。
+   不要在这里用 fixed：宿主才是定位载体，按钮只负责填满。 */
+.nc-icon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: rgba(0, 102, 255, 0.08);
+    color: var(--nc-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+.nc-icon:hover  { background: rgba(0, 102, 255, 0.18); }
+.nc-icon:active { transform: scale(0.92); }
+.nc-icon svg    { display: block; pointer-events: none; }
+
+/* 品牌图标（icons/icon.svg，失败退回 icon48.png） */
+.nc-icon .nc-brand {
+    display: block;
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+
+/* ── 浮层 ── */
+/* 浮层宿主按浮层实际尺寸定位，浮层自身绝对定位填满宿主。 */
+.nc-panel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: var(--nc-bg);
+    color: var(--nc-fg);
+    border: 1px solid var(--nc-border);
+    border-radius: var(--nc-radius);
+    box-shadow: var(--nc-shadow);
+    padding: 10px;
+    z-index: 2147483647;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-sizing: border-box;
+    pointer-events: auto;
+}
+
+.nc-panel * { scrollbar-width: none; }
+
+/* 头部：标题 + 关闭 */
+.nc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+.nc-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--nc-fg-dim);
+    letter-spacing: 0.2px;
+}
+.nc-close {
+    width: 20px;
+    height: 20px;
+    border: none;
+    background: transparent;
+    color: var(--nc-fg-dim);
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.14s, color 0.14s;
+}
+.nc-close:hover { background: var(--nc-soft); color: var(--nc-fg-strong); }
+.nc-close svg { display: block; pointer-events: none; }
+
+/* 密码显示 */
+.nc-pw {
+    font-family: "Courier New", Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.3px;
+    word-break: break-all;
+    background: var(--nc-soft);
+    border: 1px solid var(--nc-border);
+    border-radius: 7px;
+    padding: 7px 9px;
+    min-height: 36px;
+    max-height: 88px;
+    overflow-y: auto;
+    user-select: text;
+    cursor: text;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    align-items: flex-start;
+}
+.nc-pw.dense { font-size: 11px; letter-spacing: 0; line-height: 1.45; }
+
+.nc-char           { display: inline-block; }
+.nc-char.letter    { color: var(--nc-pw-letter); }
+.nc-char.number    { color: var(--nc-pw-number); }
+.nc-char.symbol    { color: var(--nc-pw-symbol); }
+
+/* 操作行：使用 + 刷新 + 复制 */
+.nc-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nc-btn {
+    height: 30px;
+    border-radius: 7px;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: background 0.16s, border-color 0.16s, color 0.16s, transform 0.1s;
+    padding: 0 10px;
+    white-space: nowrap;
+}
+
+.nc-btn-primary {
+    flex: 1;
+    background: var(--nc-primary);
+    color: #fff;
+    border-color: var(--nc-primary);
+}
+.nc-btn-primary:hover  { background: var(--nc-primary-dark); border-color: var(--nc-primary-dark); }
+.nc-btn-primary:active { transform: scale(0.97); }
+.nc-btn-primary.ok     { background: var(--nc-ok); border-color: var(--nc-ok); }
+.nc-btn-primary.fail   { background: var(--nc-danger); border-color: var(--nc-danger); }
+
+.nc-btn-icon {
+    width: 30px;
+    padding: 0;
+    background: var(--nc-soft);
+    color: #555;
+    border-color: var(--nc-border);
+    flex-shrink: 0;
+}
+.nc-btn-icon:hover  { border-color: var(--nc-border-hover); color: var(--nc-primary); }
+.nc-btn-icon:active { transform: scale(0.94); }
+.nc-btn-icon.ok     { color: var(--nc-ok); border-color: var(--nc-ok); }
+.nc-btn-icon svg    { display: block; pointer-events: none; }
+
+.nc-btn-icon svg.spinning {
+    animation: nc-spin 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes nc-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+/* 历史区 */
+.nc-hist {
+    border-top: 1px solid var(--nc-border);
+    padding-top: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    /* 允许历史区在浮层受高度限制时收缩，从而触发内部滚动 */
+    min-height: 0;
+}
+.nc-hist-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--nc-fg-dim);
+}
+.nc-hist-count { color: var(--nc-fg-dim); }
+
+/* 列表外层：承载底部渐隐提示（滚动条被全局隐藏，用渐隐暗示还有更多） */
+.nc-hist-scroll {
+    position: relative;
+    min-height: 0;
+}
+
+/* 历史列表：最多显示 30 条，超出在列表内滚动 */
+.nc-hist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    /* 约 9 条可见，其余滚动查看 */
+    max-height: 265px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* 底部渐隐：仅在还能继续下滑时出现 */
+.nc-hist-scroll::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 22px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    background: linear-gradient(to bottom, transparent, var(--nc-bg));
+}
+.nc-hist-scroll.more::after { opacity: 1; }
+
+.nc-hist-empty {
+    font-size: 11px;
+    color: var(--nc-fg-dim);
+    text-align: center;
+    padding: 8px 0;
+}
+
+.nc-hist-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s;
+}
+.nc-hist-item:hover {
+    background: rgba(0, 102, 255, 0.07);
+    border-color: rgba(0, 102, 255, 0.2);
+}
+
+.nc-hist-pw {
+    flex: 1;
+    min-width: 0;
+    font-family: "Courier New", Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nc-hist-use {
+    flex-shrink: 0;
+    height: 20px;
+    padding: 0 7px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--nc-primary);
+    background: transparent;
+    border: 1px solid rgba(0, 102, 255, 0.28);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+}
+.nc-hist-use:hover { background: var(--nc-primary); color: #fff; border-color: var(--nc-primary); }
+
+/* ── 深色模式 ── */
+@media (prefers-color-scheme: dark) {
+    :host {
+        --nc-bg: #1f1f20;
+        --nc-fg: #dddddd;
+        --nc-fg-strong: #f0f0f0;
+        --nc-fg-dim: #888888;
+        --nc-border: #3a3a3a;
+        --nc-border-hover: #555555;
+        --nc-soft: #2a2a2a;
+        --nc-pw-letter: #dddddd;
+        --nc-pw-number: #60aaff;
+        --nc-pw-symbol: #f87171;
+        --nc-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    }
+    .nc-icon { background: rgba(96, 170, 255, 0.14); color: #60aaff; }
+    .nc-icon:hover { background: rgba(96, 170, 255, 0.26); }
+    .nc-btn-icon:hover { color: #60aaff; }
+    .nc-hist-item:hover { background: rgba(96, 170, 255, 0.12); border-color: rgba(96, 170, 255, 0.3); }
+    .nc-hist-use { color: #60aaff; border-color: rgba(96, 170, 255, 0.35); }
+    .nc-hist-use:hover { background: var(--nc-primary); color: #fff; }
+}

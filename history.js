@@ -35,19 +35,7 @@ function saveHistory(list, cb) {
     chrome.storage.local.set({ pwHistory: list }, cb);
 }
 
-function copyText(text, btn) {
-    navigator.clipboard.writeText(text).then(() => {
-        const orig = btn.textContent;
-        btn.textContent = '✓';
-        btn.style.color = '#16a34a';
-        btn.style.borderColor = '#16a34a';
-        setTimeout(() => {
-            btn.textContent = orig;
-            btn.style.color = '';
-            btn.style.borderColor = '';
-        }, 1500);
-    });
-}
+const HIST_ICON = 15;
 
 function render() {
     getHistory((list) => {
@@ -55,7 +43,7 @@ function render() {
         const cnt = document.getElementById('histCount');
         if (cnt) cnt.textContent = '共 ' + list.length + ' 条';
         if (!list.length) {
-            container.innerHTML = '<div class="history-empty">暂无历史记录<br><small>复制密码后会自动保存</small></div>';
+            container.innerHTML = '<div class="history-empty">暂无历史记录<br><small>复制或使用密码后会自动保存</small></div>';
             return;
         }
 
@@ -70,17 +58,15 @@ function render() {
             div.innerHTML = `
                 <div class="history-left">
                     <div class="history-pw">${renderColored(item.password)}</div>
-                    <div class="history-meta">${formatDate(item.ts)}${item.used ? '<span class="hist-tag">已使用</span>' : ''}</div>
+                    <div class="history-meta">${formatDate(item.ts)}${HistUI.tagHtml(item)}</div>
                 </div>
                 <div class="history-actions">
-                    <button class="hist-btn copy-btn" title="复制">⎘</button>
-                    <button class="hist-btn del" title="删除">✕</button>
+                    <button class="hist-btn copy-btn" title="复制">${HistUI.icons.copy(HIST_ICON)}</button>
+                    <button class="hist-btn del" title="删除">${HistUI.icons.trash(HIST_ICON)}</button>
                 </div>
             `;
 
-            div.querySelector('.copy-btn').addEventListener('click', (e) => {
-                copyText(item.password, e.currentTarget);
-            });
+            HistUI.bindItem(div, item, HIST_ICON, render);
 
             div.querySelector('.del').addEventListener('click', () => {
                 getHistory((l) => {

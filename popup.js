@@ -213,6 +213,29 @@ function syncConfig() {
     document.getElementById('numbersInput').value = config.numbers;
     document.getElementById('symbolsInput').value = config.symbols;
     document.getElementById('wordCount').value    = config.wordCount;
+
+    saveConfig();
+}
+
+// 配置持久化：页面内极简浮层（inline/inline.js）读取同一份配置，两处生成结果规则一致
+let saveConfigTimer = null;
+function saveConfig() {
+    if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.local) return;
+    clearTimeout(saveConfigTimer);
+    saveConfigTimer = setTimeout(() => {
+        chrome.storage.local.set({ config: Object.assign({}, config) });
+    }, 250);
+}
+
+// 打开弹窗时读回上次的配置
+function loadConfig(cb) {
+    if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.local) { cb(); return; }
+    chrome.storage.local.get({ config: null }, (data) => {
+        if (data && data.config && typeof data.config === 'object') {
+            config = Object.assign(config, data.config);
+        }
+        cb();
+    });
 }
 
 function updateVisibility() {
@@ -253,32 +276,41 @@ function addWheel(id) {
 // 历史弹层的渲染与保存见 history/history-panel.js
 
 // ── Fill password ─────────────────────────────────────────
+// 点击「使用」：先复制到剪贴板（无论能否填入），再填入页面；
+// 填入成功 → 历史标记「已使用」；未找到输入框 → 历史标记「待使用」，可在历史中手动切换
+let fillResetTimer = null;
 function fillPassword() {
     if (!currentPassword) return;
-    if (typeof chrome === 'undefined' || !chrome.runtime) return;
+    const pw = currentPassword;
+    const copied = navigator.clipboard.writeText(pw).catch(e => console.error(e));
+    const btn = document.getElementById('fillBtn');
 
-    chrome.runtime.sendMessage(
-        { type: 'FILL_PASSWORD', password: currentPassword },
-        (resp) => {
-            const btn = document.getElementById('fillBtn');
-            const originalText = btn.textContent;
-            if (resp && resp.success) {
-                saveToHistory(currentPassword, { used: true });
-                btn.textContent = '已填入 ✓';
-                btn.style.background = '#16a34a';
-                btn.style.borderColor = '#16a34a';
-            } else {
-                btn.textContent = '未找到输入框';
-                btn.style.background = '#dc2626';
-                btn.style.borderColor = '#dc2626';
-            }
-            setTimeout(() => {
-                btn.textContent = originalText;
-                btn.style.background = '';
-                btn.style.borderColor = '';
-            }, 2000);
+    const show = (text, color) => {
+        btn.textContent = text;
+        btn.style.background = color;
+        btn.style.borderColor = color;
+        clearTimeout(fillResetTimer);
+        fillResetTimer = setTimeout(() => {
+            btn.textContent = '使用';
+            btn.style.background = '';
+            btn.style.borderColor = '';
+        }, 2000);
+    };
+    const fail = () => {
+        copied.then(() => saveToHistory(pw, { pending: true }));
+        show('未找到输入框 · 已复制', '#dc2626');
+    };
+
+    if (typeof chrome === 'undefined' || !chrome.runtime) { fail(); return; }
+    chrome.runtime.sendMessage({ type: 'FILL_PASSWORD', password: pw }, (resp) => {
+        void chrome.runtime.lastError;
+        if (resp && resp.success) {
+            copied.then(() => saveToHistory(pw, { used: true }));
+            show(resp.filled > 1 ? '已填入 ×' + resp.filled + ' ✓' : '已填入 ✓', '#16a34a');
+        } else {
+            fail();
         }
-    );
+    });
 }
 
 // ── Copy with icon feedback ───────────────────────────────
@@ -432,18 +464,32 @@ function setupEvents() {
 
 // ── Init ──────────────────────────────────────────────────
 function init() {
-    document.getElementById('passwordType').value = config.type;
-    document.getElementById('lengthInput').value  = config.length;
-    document.getElementById('numbersInput').value = config.numbers;
-    document.getElementById('symbolsInput').value = config.symbols;
-    document.getElementById('wordCount').value    = config.wordCount;
-    document.getElementById('separator').value    = config.separator;
-    document.getElementById('excludeSimilar').checked = config.excludeSimilar;
-    document.getElementById('excludeRepeat').checked  = config.excludeRepeat;
-    updateVisibility();
-    generate();
-    setupEvents();
-    if (typeof About !== 'undefined') About.init();
+    // 先读回上次配置，再渲染，避免闪一下默认值
+    loadConfig(() => {
+        document.getElementById('passwordType').value = config.type;
+        document.getElementById('lengthInput').value  = config.length;
+        document.getElementById('numbersInput').value = config.numbers;
+        document.getElementById('symbolsInput').value = config.symbols;
+        document.getElementById('wordCount').value    = config.wordCount;
+        document.getElementById('separator').value    = config.separator;
+        document.getElementById('excludeSimilar').checked = config.excludeSimilar;
+        document.getElementById('excludeRepeat').checked  = config.excludeRepeat;
+        document.getElementById('connectToggle').checked     = !!config.connect;
+        document.getElementById('randomCaseToggle').checked  = !!config.randomCase;
+        document.getElementById('excludeConfusing').checked  = !!config.excludeConfusing;
+        document.getElementById('excludeCustomChk').checked  = !!config.excludeCustom;
+        document.getElementById('capitalizeWords').checked   = !!config.capitalize;
+        document.getElementById('addNumberSuffix').checked   = !!config.addNumber;
+        if (config.excludeCustom) {
+            document.getElementById('excludeInput').value = config.excludeCustom;
+            document.getElementById('excludeInput').style.display = 'inline-block';
+        }
+        if (config.custom) document.getElementById('customInput').value = config.custom;
+        updateVisibility();
+        generate();
+        setupEvents();
+        if (typeof About !== 'undefined') About.init();
+    });
 }
 
 document.addEventListener('DOMContentLoaded', init);

@@ -24,8 +24,17 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content.js"],
-      "run_at": "document_idle"
+      "js": ["wordlist.js", "generator/core.js", "content.js", "inline/target.js", "inline/panel.js", "inline/inline.js"],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+
+  "web_accessible_resources": [
+    {
+      "resources": ["inline/inline.css", "icons/icon.svg", "icons/icon48.png"],
+      "matches": ["<all_urls>"]
     }
   ],
   "permissions": ["clipboardWrite", "storage", "activeTab", "scripting"],
